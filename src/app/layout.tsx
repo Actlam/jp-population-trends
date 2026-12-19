@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "都道府県別の総人口推移グラフ",
+  description:
+    "都道府県別の人口構成（総人口・年少人口・生産年齢人口・老年人口）の推移を比較表示するSPA",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ja">
+      <body className="min-h-dvh">{children}</body>
+    </html>
+  );
+}
