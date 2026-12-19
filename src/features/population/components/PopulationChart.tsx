@@ -11,7 +11,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPopulationAxisTick, type PopulationChartModel } from "@/domain/population";
+import {
+  formatPopulationAxisTick,
+  formatPopulationTooltipValue,
+  isPrefSeriesKey,
+  type PopulationChartModel,
+} from "@/domain/population";
 import type { PopulationCategory } from "@/domain/schemas";
 
 export interface PopulationChartProps {
@@ -105,9 +110,24 @@ export function PopulationChart({
               tickFormatter={(val: number) => formatPopulationAxisTick(val)}
             />
             <Tooltip
-              formatter={(value) => {
+              formatter={(value, _name, item) => {
                 const numeric = typeof value === "number" ? value : Number(value);
-                return Number.isFinite(numeric) ? `${numeric.toLocaleString("ja-JP")}人` : "-";
+                if (!Number.isFinite(numeric)) {
+                  return "-";
+                }
+                const payloadRecord: unknown = item.payload;
+                const year =
+                  typeof payloadRecord === "object" &&
+                  payloadRecord !== null &&
+                  "year" in payloadRecord &&
+                  typeof payloadRecord.year === "number"
+                    ? payloadRecord.year
+                    : undefined;
+                const rate =
+                  year !== undefined && isPrefSeriesKey(item.dataKey)
+                    ? chartModel.ratesByYear[year]?.[item.dataKey]
+                    : undefined;
+                return formatPopulationTooltipValue(numeric, rate);
               }}
               labelFormatter={(label) => `${String(label)}年（${category}）`}
               contentStyle={{
