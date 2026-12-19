@@ -25,6 +25,45 @@ export interface PopulationChartModel {
   boundaryYear: number | null;
 }
 
+export type RegionId =
+  "all" | "hokkaido_tohoku" | "kanto" | "chubu" | "kinki" | "chugoku_shikoku" | "kyushu_okinawa";
+
+export interface RegionGroup {
+  id: RegionId;
+  label: string;
+  minPrefCode: number;
+  maxPrefCode: number;
+}
+
+/**
+ * JIS X 0401 都道府県コード順に基づく地方区分定義
+ */
+export const REGION_GROUPS: ReadonlyArray<RegionGroup> = [
+  { id: "all", label: "すべて", minPrefCode: 1, maxPrefCode: 47 },
+  { id: "hokkaido_tohoku", label: "北海道・東北", minPrefCode: 1, maxPrefCode: 7 },
+  { id: "kanto", label: "関東", minPrefCode: 8, maxPrefCode: 14 },
+  { id: "chubu", label: "中部", minPrefCode: 15, maxPrefCode: 23 },
+  { id: "kinki", label: "近畿", minPrefCode: 24, maxPrefCode: 30 },
+  { id: "chugoku_shikoku", label: "中国・四国", minPrefCode: 31, maxPrefCode: 39 },
+  { id: "kyushu_okinawa", label: "九州・沖縄", minPrefCode: 40, maxPrefCode: 47 },
+];
+
+export function filterPrefecturesByRegion<T extends { prefCode: number }>(
+  prefectures: ReadonlyArray<T>,
+  regionId: RegionId,
+): T[] {
+  if (regionId === "all") {
+    return [...prefectures];
+  }
+  const group = REGION_GROUPS.find((item) => item.id === regionId);
+  if (!group) {
+    return [...prefectures];
+  }
+  return prefectures.filter(
+    (pref) => pref.prefCode >= group.minPrefCode && pref.prefCode <= group.maxPrefCode,
+  );
+}
+
 export function toPrefSeriesKey(prefCode: number): PrefSeriesKey {
   return `pref_${prefCode}`;
 }
