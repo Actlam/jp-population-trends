@@ -88,10 +88,40 @@ describe("PopulationExplorer", () => {
     expect(screen.getByText("1件選択中")).toBeInTheDocument();
     expect(requestedPrefCodes).toEqual(["1"]);
 
-    // 区分タブを「老年人口」へ切り替えても追加のAPIリクエストが発生しないことを確認
+    // 区分タブを「老年人口」へ切り替えても追加のAPIリクエストが発生せず、TabPanel DOM も再マウントされないことを確認
+    const initialTabPanel = screen.getByRole("tabpanel");
     await user.click(screen.getByRole("tab", { name: "老年人口" }));
     expect(screen.getByRole("tab", { name: "老年人口" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toBe(initialTabPanel);
     expect(requestedPrefCodes).toEqual(["1"]);
+  });
+
+  it("地方フィルタ切替中も選択状態を維持し、選択済みチップから個別解除できる", async () => {
+    server.use(
+      http.get("/api/population", () =>
+        HttpResponse.json({
+          result: createMockComposition(5_000_000),
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<PopulationExplorer prefectures={samplePrefectures} />);
+
+    await user.click(screen.getByRole("checkbox", { name: "北海道" }));
+    expect(screen.getByText("1件選択中")).toBeInTheDocument();
+
+    // 「関東」フィルタへ切り替えると北海道のチェックボックスは一覧から絞られるが選択状態は維持される
+    await user.click(screen.getByRole("button", { name: "関東" }));
+    expect(screen.queryByRole("checkbox", { name: "北海道" })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "東京都" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: "東京都" }));
+    expect(screen.getByText("2件選択中")).toBeInTheDocument();
+
+    // 選択中チップから北海道を個別に解除できる
+    await user.click(screen.getByRole("button", { name: "北海道の選択を解除" }));
+    expect(screen.getByText("1件選択中")).toBeInTheDocument();
   });
 
   it("APIエラー時にアラートを表示し、再試行ボタンで復帰できる", async () => {

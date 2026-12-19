@@ -31,7 +31,7 @@ export function PopulationChart({
     return (
       <div
         role="status"
-        className="flex min-h-80 flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-subtle/50 px-4 py-12 text-center"
+        className="flex h-88 flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-subtle/50 px-4 text-center sm:h-104"
       >
         <p className="text-sm font-medium text-ink sm:text-base">
           都道府県を選択すると、{category}の推移グラフが表示されます
@@ -46,7 +46,7 @@ export function PopulationChart({
       <div
         role="status"
         aria-live="polite"
-        className="flex min-h-80 items-center justify-center rounded-lg border border-border bg-surface-subtle/30 px-4 py-12"
+        className="flex h-88 items-center justify-center rounded-lg border border-border bg-surface-subtle/30 px-4 sm:h-104"
       >
         <p className="text-sm font-medium text-ink-muted">人口構成データを読み込み中です…</p>
       </div>
@@ -57,7 +57,7 @@ export function PopulationChart({
     return (
       <div
         role="status"
-        className="flex min-h-80 items-center justify-center rounded-lg border border-border bg-surface-subtle/30 px-4 py-12"
+        className="flex h-88 items-center justify-center rounded-lg border border-border bg-surface-subtle/30 px-4 sm:h-104"
       >
         <p className="text-sm text-ink-muted">表示可能なデータがありません</p>
       </div>

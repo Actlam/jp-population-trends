@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildPopulationChartModel,
+  filterPrefecturesByRegion,
   formatPopulationAxisTick,
   getPrefectureColor,
   type PrefecturePopulationDataset,
@@ -101,5 +102,24 @@ describe("formatPopulationAxisTick", () => {
     expect(formatPopulationAxisTick(500_000)).toBe("50万");
     expect(formatPopulationAxisTick(5_250_000)).toBe("525万");
     expect(formatPopulationAxisTick(125_000)).toBe("12.5万");
+  });
+});
+
+describe("filterPrefecturesByRegion", () => {
+  const prefs = [
+    { prefCode: 1, prefName: "北海道" },
+    { prefCode: 13, prefName: "東京都" },
+    { prefCode: 27, prefName: "大阪府" },
+    { prefCode: 47, prefName: "沖縄県" },
+  ];
+
+  it("all 指定時は全件を返し、地方指定時は該当コード範囲のみを返す", () => {
+    expect(filterPrefecturesByRegion(prefs, "all")).toHaveLength(4);
+    expect(filterPrefecturesByRegion(prefs, "kanto")).toEqual([
+      { prefCode: 13, prefName: "東京都" },
+    ]);
+    expect(filterPrefecturesByRegion(prefs, "kyushu_okinawa")).toEqual([
+      { prefCode: 47, prefName: "沖縄県" },
+    ]);
   });
 });
