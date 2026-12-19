@@ -3,6 +3,7 @@ import {
   buildPopulationChartModel,
   filterPrefecturesByRegion,
   formatPopulationAxisTick,
+  formatPopulationTooltipValue,
   getPrefectureColor,
   type PrefecturePopulationDataset,
 } from "@/domain/population";
@@ -61,6 +62,7 @@ describe("buildPopulationChartModel", () => {
     expect(buildPopulationChartModel([], "総人口")).toEqual({
       points: [],
       series: [],
+      ratesByYear: {},
       boundaryYear: null,
     });
   });
@@ -72,19 +74,24 @@ describe("buildPopulationChartModel", () => {
     expect(model.series).toHaveLength(2);
     expect(model.series[0]?.dataKey).toBe("pref_1");
     expect(model.series[1]?.dataKey).toBe("pref_13");
+    expect(model.ratesByYear).toEqual({});
     expect(model.points).toEqual([
       { year: 1980, pref_1: 5575989, pref_13: 11618281 },
       { year: 2020, pref_1: 5224614, pref_13: 14047594 },
     ]);
   });
 
-  it("区分を切り替えると同一データセットから該当区分のみを抽出する", () => {
+  it("区分を切り替えると同一データセットから該当区分のみと構成比(rate)を抽出する", () => {
     const model = buildPopulationChartModel(sampleDatasets, "老年人口");
 
     expect(model.points).toEqual([
       { year: 1980, pref_1: 450000, pref_13: 890000 },
       { year: 2020, pref_1: 1680000, pref_13: 3110000 },
     ]);
+    expect(model.ratesByYear).toEqual({
+      1980: { pref_1: 8.1, pref_13: 7.7 },
+      2020: { pref_1: 32.1, pref_13: 22.7 },
+    });
   });
 });
 
@@ -102,6 +109,14 @@ describe("formatPopulationAxisTick", () => {
     expect(formatPopulationAxisTick(500_000)).toBe("50万");
     expect(formatPopulationAxisTick(5_250_000)).toBe("525万");
     expect(formatPopulationAxisTick(125_000)).toBe("12.5万");
+  });
+});
+
+describe("formatPopulationTooltipValue", () => {
+  it("構成比がない場合は人数のみ、構成比がある場合はパーセンテージを併記する", () => {
+    expect(formatPopulationTooltipValue(5_224_614)).toBe("5,224,614人");
+    expect(formatPopulationTooltipValue(1_681_479, 33.37)).toBe("1,681,479人（33.37%）");
+    expect(formatPopulationTooltipValue(1_680_000, 32.1)).toBe("1,680,000人（32.1%）");
   });
 });
 

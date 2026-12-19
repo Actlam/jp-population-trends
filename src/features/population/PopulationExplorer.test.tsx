@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import type { ReactNode } from "react";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PopulationComposition, Prefecture } from "@/domain/schemas";
 import { PopulationExplorer } from "@/features/population/components/PopulationExplorer";
 
@@ -44,6 +44,9 @@ function createMockComposition(baseValue: number): PopulationComposition {
 const server = setupServer();
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeEach(() => {
+  window.history.replaceState(null, "", "/");
+});
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -153,6 +156,50 @@ describe("PopulationExplorer", () => {
     await waitFor(() => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(screen.getByTestId("population-chart-container")).toBeInTheDocument();
+    });
+  });
+
+  it("URLクエリから初期選択状態を復元し、操作に応じてURLクエリを更新する", async () => {
+    const requestedPrefCodes: string[] = [];
+
+    server.use(
+      http.get("/api/population", ({ request }) => {
+        const prefCode = new URL(request.url).searchParams.get("prefCode") ?? "";
+        requestedPrefCodes.push(prefCode);
+        return HttpResponse.json({
+          result: createMockComposition(13_000_000),
+        });
+      }),
+    );
+
+    window.history.replaceState(null, "", "/?prefs=13&category=老年人口");
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<PopulationExplorer prefectures={samplePrefectures} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("1件選択中")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "老年人口" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(screen.getByTestId("population-chart-container")).toBeInTheDocument();
+    });
+    expect(requestedPrefCodes).toEqual(["13"]);
+
+    // 北海道を追加選択すると URL クエリの prefs が 1,13 に更新される
+    await user.click(screen.getByRole("checkbox", { name: "北海道" }));
+    await waitFor(() => {
+      const params = new URLSearchParams(window.location.search);
+      expect(params.get("prefs")).toBe("1,13");
+      expect(params.get("category")).toBe("老年人口");
+    });
+
+    // 全解除し「総人口」タブへ戻すとデフォルトURL（クエリなし）に戻る
+    await user.click(screen.getByRole("button", { name: "選択をすべて解除" }));
+    await user.click(screen.getByRole("tab", { name: "総人口" }));
+    await waitFor(() => {
+      expect(window.location.search).toBe("");
     });
   });
 });

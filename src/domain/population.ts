@@ -19,9 +19,12 @@ export interface PopulationChartSeriesMeta {
   color: string;
 }
 
+export type PopulationChartRatesByYear = Record<number, Partial<Record<PrefSeriesKey, number>>>;
+
 export interface PopulationChartModel {
   points: PopulationChartPoint[];
   series: PopulationChartSeriesMeta[];
+  ratesByYear: PopulationChartRatesByYear;
   boundaryYear: number | null;
 }
 
@@ -68,6 +71,10 @@ export function toPrefSeriesKey(prefCode: number): PrefSeriesKey {
   return `pref_${prefCode}`;
 }
 
+export function isPrefSeriesKey(value: unknown): value is PrefSeriesKey {
+  return typeof value === "string" && /^pref_[1-9]\d*$/.test(value);
+}
+
 /**
  * 都道府県コードから決定論的に視認性の高いHSLカラーを生成する。
  * 黄金角（約137.5度）で色相を分散させることで隣接コード間の色被りを防ぎ、
@@ -90,11 +97,13 @@ export function buildPopulationChartModel(
     return {
       points: [],
       series: [],
+      ratesByYear: {},
       boundaryYear: null,
     };
   }
 
   const pointsByYear = new Map<number, PopulationChartPoint>();
+  const ratesByYear: PopulationChartRatesByYear = {};
   const series: PopulationChartSeriesMeta[] = [];
   let boundaryYear: number | null = null;
 
@@ -122,6 +131,12 @@ export function buildPopulationChartModel(
       };
       existing[dataKey] = entry.value;
       pointsByYear.set(entry.year, existing);
+
+      if (typeof entry.rate === "number" && Number.isFinite(entry.rate)) {
+        const yearRates = ratesByYear[entry.year] ?? {};
+        yearRates[dataKey] = entry.rate;
+        ratesByYear[entry.year] = yearRates;
+      }
     }
   }
 
@@ -130,8 +145,24 @@ export function buildPopulationChartModel(
   return {
     points,
     series,
+    ratesByYear,
     boundaryYear,
   };
+}
+
+/**
+ * ツールチップ表示用に人口数と構成比（rate が存在する場合のみ）を整形する。
+ */
+export function formatPopulationTooltipValue(value: number, rate?: number): string {
+  const formattedCount = `${value.toLocaleString("ja-JP")}人`;
+  if (typeof rate === "number" && Number.isFinite(rate)) {
+    const formattedRate = rate.toLocaleString("ja-JP", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    return `${formattedCount}（${formattedRate}%）`;
+  }
+  return formattedCount;
 }
 
 /**
