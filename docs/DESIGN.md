@@ -21,7 +21,7 @@
 
 - **マークアップ単位のコロケーションと影響範囲の局所化**: ファイル分離とセレクタ命名をなくすことで、コンポーネントの修正・削除とスタイルのライフサイクルを一致させ、複数人開発で発生しやすい未使用CSS（Dead CSS）の残留や詳細度競合を構造的に防ぐ。
 - **デザイントークンへの制約による一貫性**: `src/app/globals.css` の `@theme`（CSSカスタムプロパティ）で色・境界線・サーフェス等のセマンティックトークンを定義し、マジックナンバーの混入を防ぐ。
-- **CSS基礎設計の明示**: 都道府県一覧のレスポンシブ配置にはブレークポイントの細かなハードコードではなく CSS Grid の `repeat(auto-fill, minmax(...))` を用い、状態変化には `:focus-visible` や `data-*` 属性セレクタを活用する。
+- **CSS基礎設計の明示**: 都道府県一覧のレスポンシブ配置にはブレークポイントの細かなハードコードではなく CSS Grid の `repeat(auto-fill, minmax(...))` を用い、モバイル一覧の開閉アニメーションには `grid-template-rows`（`0fr` ↔ `1fr`）トランジション、状態変化には `:focus-visible` や `data-*` 属性セレクタを活用する。
 - **Apple HIG を意識したモバイル・タッチ操作設計**:
   - タッチ環境（モバイル幅および `@media (pointer: coarse)`）では主要コントロールに最小 `44×44pt`（`min-h-11`）のタップ領域を確保しつつ、マウス操作のデスクトップでは高密度なレイアウトを維持する。視覚サイズを抑えたい選択中チップは `::after` 擬似要素で当たり判定のみ拡張する。
   - `-apple-system`（SF Pro + ヒラギノ角ゴ）優先のフォント指定、数値の桁揺れを防ぐ `font-variant-numeric: tabular-nums`、`viewport-fit=cover` と `env(safe-area-inset-*)` による Safe Area 余白、`prefers-reduced-motion`（`motion-safe:`）を尊重した押下フィードバックを備える。
@@ -37,14 +37,14 @@
 - **選定理由**: TypeScript の型アサーション（`as`）や非nullアサーション（`!`）による実行時の型安全の抜け穴を排除し、スキーマから型（`v.InferOutput`）を単一導出するため。関数ベースで Tree-shaking が効きバンドルサイズが極小（約1〜2KB）であるため、クライアント側の URL クエリ検証にスキーマを共有しても初期表示性能を損なわない。
 - **適用境界の限定（過剰適用の防止）**: コンポーネント内部のローカル状態では使わず、外部入力・HTTP通信・URLパラメータの信頼境界（Trust Boundary）のみに限定する。
   1. サーバー環境変数（`POPULATION_API_BASE_URL`, `POPULATION_API_KEY`）の検証
-  2. Route Handler（`/api/population`）の入力クエリ（`prefCode` が 1〜47 の整数であること）および JSON 応答の検証
+  2. Route Handler（`/api/population`）の入力クエリ（`prefCode` が 1〜47 の整数であること）およびクライアント取得時のプロキシ応答の検証
   3. 上流APIレスポンスの構造検証
   4. クライアント起動時・ブラウザ履歴移動時の URL クエリパラメータ（`?prefs=1,13&category=...`）の復元・フォールバック検証
 
 ### サーバー状態管理・グラフ描画: TanStack Query + Recharts
 
 - **TanStack Query**: 人口構成APIは1回のリクエストで4区分（総人口・年少・生産年齢・老年）の1960〜2045年データを一括返却する。都道府県コード単位で `staleTime: Infinity` でキャッシュすることで、**区分タブ切替時の再通信ゼロ**と、一度チェックを外して再選択した際の即時描画を実現する。
-- **Recharts**: MITライセンスで商用実務想定でもライセンス懸念がなく、React の宣言的モデルと整合する。レスポンスに含まれる `boundaryYear`（実績値と推計値の境界年：2020年）を `ReferenceLine` として可視化する。
+- **Recharts**: MITライセンスで商用実務想定でもライセンス懸念がなく、React の宣言的モデルと整合する。レスポンスに含まれる `boundaryYear`（実績値と推計値の境界年）を `ReferenceLine` として可視化し、年齢区分選択時の構成比（`%`）併記や多数選択時の2カラム降順ツールチップに対応する。
 
 ### 品質管理・テスト: Biome + Vitest / Testing Library / MSW
 
@@ -69,8 +69,9 @@ src/
 │   │   ├── route.ts               # クライアント向けプロキシ（prefCode検証 + 上流取得）
 │   │   └── route.test.ts          # Route Handler の HTTP 境界・エラー変換単体テスト
 │   ├── globals.css                # Tailwind v4 読み込み + @theme セマンティックトークン定義
-│   ├── layout.tsx                 # QueryProvider・メタデータ・Safe Area viewport 設定
-│   └── page.tsx                   # Server Component（都道府県一覧の初期取得とエラーフォールバック）
+│   ├── layout.tsx                 # ルートレイアウト・メタデータ・Safe Area viewport 設定
+│   ├── page.tsx                   # Server Component（都道府県一覧の初期取得とエラーフォールバック）
+│   └── providers.tsx              # QueryClientProvider とキャッシュ既定値の設定
 ├── domain/
 │   ├── population.ts              # グラフ用データ変換・構成比整形・地方区分・系列カラー（純粋関数）
 │   ├── population.test.ts         # データ変換・整形ロジックの単体テスト
@@ -86,13 +87,14 @@ src/
 │   ├── components/
 │   │   ├── PopulationChart.tsx    # Recharts 折れ線グラフ + boundaryYear 参照線 + 空/読込状態
 │   │   ├── PopulationExplorer.tsx # 画面全体のインタラクション統合（React Aria Tabs 含む）
-│   │   └── PrefectureSelector.tsx # React Aria CheckboxGroup + Intrinsic Grid
+│   │   └── PrefectureSelector.tsx # React Aria CheckboxGroup + 地方フィルタ・選択中チップ・開閉アコーディオン
 │   ├── hooks/
 │   │   ├── usePopulationQueries.ts       # 選択中都道府県の並列取得・キャッシュ束ねフック
 │   │   ├── usePopulationUrlState.ts      # URLクエリ初期復元・popstate・replaceState 双方向同期フック
 │   │   └── usePopulationUrlState.test.ts # URL同期フックの単体テスト
 │   └── PopulationExplorer.test.tsx # MSW を用いたユーザー操作結合テスト
 └── test/
+    ├── emptyModule.ts             # Vitest 実行時の server-only モック差し替え用モジュール
     └── setup.ts                   # jest-dom 等のテスト共通初期化
 ```
 
@@ -109,7 +111,7 @@ src/
 
 ## 5. 今後の拡張余地
 
-現状のスコープでは初期実装のシンプルさと保守性を保ちつつ、「デスクトップ2カラム配置・地方区分フィルタ・モバイル折りたたみ・選択中チップ」「URLクエリ双方向同期（`window.history.replaceState` により静的プリレンダリングを損なわずに状態を保持）」「年齢区分選択時の構成比（`%`）ツールチップ併記」までを実装している。さらに実運用での利用頻度が高まった場合は以下の段階的拡張が考えられる。
+現状のスコープでは1画面アプリとしての見通しと保守性を優先し、地方区分フィルタ・モバイル開閉・選択中チップ・URLクエリ同期・構成比ツールチップまでを実装している。さらに実運用での利用頻度が高まった場合は以下の拡張が考えられる。
 
 - **Playwright による E2E テスト**: デスクトップ / モバイル双方のビューポートに対する実ブラウザ描画・キーボード操作の自動リグレッション検証を追加する。
 - **比較データの CSV エクスポート**: 現在選択中の都道府県・区分の時系列データをレポート用途でダウンロードできる機能を追加する。
