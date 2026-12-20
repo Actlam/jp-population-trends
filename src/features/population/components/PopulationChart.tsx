@@ -70,7 +70,7 @@ export function PopulationChart({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 tabular-nums">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <span>
           人口数（単位: 人）
@@ -135,6 +135,7 @@ export function PopulationChart({
                 borderRadius: "0.5rem",
                 borderColor: "var(--color-border-strong)",
                 fontSize: "0.8125rem",
+                fontVariantNumeric: "tabular-nums",
               }}
             />
             <Legend wrapperStyle={{ fontSize: "0.8125rem", paddingTop: "0.75rem" }} />
@@ -160,7 +161,7 @@ export function PopulationChart({
                 stroke={item.color}
                 strokeWidth={2}
                 dot={{ r: 2.5 }}
-                activeDot={{ r: 5 }}
+                activeDot={{ r: 6 }}
                 isAnimationActive={false}
               />
             ))}

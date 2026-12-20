@@ -111,7 +111,7 @@ export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
                   </span>
                   <Button
                     onPress={item.retry}
-                    className="cursor-pointer rounded-md border border-danger/40 bg-surface px-2.5 py-1 text-xs font-medium text-danger transition-colors data-hovered:bg-danger-subtle data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-danger"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-danger/40 bg-surface px-3.5 py-2 text-sm font-medium text-danger select-none lg:min-h-8 lg:rounded-md lg:px-2.5 lg:py-1 lg:text-xs pointer-coarse:min-h-11 motion-safe:transition-[background-color,transform] data-hovered:bg-danger-subtle data-pressed:bg-danger-subtle motion-safe:data-pressed:scale-[0.98] data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-danger"
                   >
                     再試行
                   </Button>
@@ -137,7 +137,7 @@ export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
                   <Tab
                     key={category}
                     id={category}
-                    className="cursor-pointer rounded-md px-3 py-1.5 text-center text-xs font-medium text-ink-muted transition-colors select-none sm:text-sm data-hovered:text-ink data-selected:bg-surface data-selected:text-accent data-selected:shadow-2xs data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
+                    className="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-3 py-2 text-center text-sm font-medium text-ink-muted select-none lg:min-h-9 lg:py-1.5 pointer-coarse:min-h-11 motion-safe:transition-[background-color,color,transform] data-hovered:text-ink motion-safe:data-pressed:scale-[0.98] data-selected:bg-surface data-selected:text-accent data-selected:shadow-2xs data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
                   >
                     {category}
                   </Tab>
