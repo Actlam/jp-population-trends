@@ -4,9 +4,9 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "都道府県別の総人口推移グラフ",
+  title: "都道府県別の人口推移",
   description:
-    "都道府県別の人口構成（総人口・年少人口・生産年齢人口・老年人口）の推移を比較表示するSPA",
+    "都道府県別の人口構成（総人口・年少人口・生産年齢人口・老年人口）の推移を比較できるWebアプリケーション",
 };
 
 export const viewport: Viewport = {
