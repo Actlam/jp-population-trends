@@ -14,6 +14,7 @@
 - **手段**:
   - 都道府県一覧（`/api/v1/prefectures`）は Server Component で初期取得してHTMLに含め、初回表示のちらつき（CLS）を抑える。
   - 人口構成データ（`/api/v1/population/composition/perYear`）は Route Handler（`/api/population`）でプロキシし、上流APIクライアントには `server-only` を付与してクライアントバンドルへの混入をビルド時に遮断する。
+  - `next.config.ts` で `poweredByHeader: false` および基本セキュリティヘッダー（`X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy`、`Permissions-Policy`、`Strict-Transport-Security`）を一括付与し、MIME スニッフィングやクリックジャッキング等のブラウザ側リスクも抑止する。
 - **トレードオフ**: GitHub Pages 等の純粋な静的ホスティング単体にはデプロイできなくなるが、Vercel 等のサーバーランタイムを利用することで設定負荷なくセキュアな構成を実現できる。
 
 ### スタイリング: Tailwind CSS v4
@@ -49,19 +50,26 @@
 
 - **Biome**: リンターとフォーマッターを単一ツール・単一設定ファイル（`biome.json`）に統合し、CIおよびローカル検証を高速化する。
 - **テストの役割分担**:
-  1. **単体テスト（Vitest）**: Valibot 境界スキーマ、上流APIエラー正規化（JSON と `text/plain` 混在への対応）、API応答からRecharts用横持ち配列への純粋変換関数
-  2. **結合テスト（Vitest + React Testing Library + MSW）**: 都道府県チェック選択 → `/api/population` 取得 → 区分タブ切替（追加通信が発生しないこと）→ エラー時の表示と再試行
+  1. **単体テスト（Vitest）**: Valibot 境界スキーマ、Route Handler（`/api/population`）のHTTP契約（`400` / `200` + `Cache-Control` / 上流エラー変換 / `500` 内部情報秘匿）、上流APIエラー正規化（JSON と `text/plain` 混在への対応）、API応答からRecharts用横持ち配列への純粋変換関数、URLクエリ双方向同期フック（`popstate` 履歴移動含む）
+  2. **結合テスト（Vitest + React Testing Library + MSW）**: 都道府県チェック選択 → `/api/population` 取得 → 区分タブ切替（追加通信が発生しないこと）→ モバイル開閉・地方フィルタ → エラー時の表示と再試行
 
 ---
 
 ## 3. ディレクトリ構成と責務境界
 
 ```text
+.github/
+├── ISSUE_TEMPLATE/                # 不具合報告・改善提案の起票テンプレート
+├── pull_request_template.md       # 背景・非スコープ・検証項目を揃える PR テンプレート
+└── workflows/ci.yml               # Lint / Typecheck / Test / Build の自動検証ワークフロー
+next.config.ts                     # HTTP セキュリティヘッダー設定・X-Powered-By 無効化
 src/
 ├── app/
-│   ├── api/population/route.ts    # クライアント向けプロキシ（prefCode検証 + 上流取得）
+│   ├── api/population/
+│   │   ├── route.ts               # クライアント向けプロキシ（prefCode検証 + 上流取得）
+│   │   └── route.test.ts          # Route Handler の HTTP 境界・エラー変換単体テスト
 │   ├── globals.css                # Tailwind v4 読み込み + @theme セマンティックトークン定義
-│   ├── layout.tsx                 # QueryProvider・メタデータ設定
+│   ├── layout.tsx                 # QueryProvider・メタデータ・Safe Area viewport 設定
 │   └── page.tsx                   # Server Component（都道府県一覧の初期取得とエラーフォールバック）
 ├── domain/
 │   ├── population.ts              # グラフ用データ変換・構成比整形・地方区分・系列カラー（純粋関数）
@@ -80,7 +88,9 @@ src/
 │   │   ├── PopulationExplorer.tsx # 画面全体のインタラクション統合（React Aria Tabs 含む）
 │   │   └── PrefectureSelector.tsx # React Aria CheckboxGroup + Intrinsic Grid
 │   ├── hooks/
-│   │   └── usePopulationQueries.ts # 選択中都道府県の並列取得・キャッシュ束ねフック
+│   │   ├── usePopulationQueries.ts       # 選択中都道府県の並列取得・キャッシュ束ねフック
+│   │   ├── usePopulationUrlState.ts      # URLクエリ初期復元・popstate・replaceState 双方向同期フック
+│   │   └── usePopulationUrlState.test.ts # URL同期フックの単体テスト
 │   └── PopulationExplorer.test.tsx # MSW を用いたユーザー操作結合テスト
 └── test/
     └── setup.ts                   # jest-dom 等のテスト共通初期化
