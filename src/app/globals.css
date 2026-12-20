@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  /* iOS / macOS では SF Pro + ヒラギノ角ゴが優先適用されるフォントスタック */
   --font-sans:
-    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui,
-    -apple-system, sans-serif;
+    -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic", system-ui, sans-serif;
 
   /* セマンティックカラートークン（ハードコードを避け、役割ごとに定義） */
   --color-canvas: #f8fafc;
@@ -20,10 +21,35 @@
 }
 
 @layer base {
+  html {
+    /* iOS Safari のタップ時グレーハイライトを抑止し、コンポーネント側の data-pressed 表現に統一 */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+}
+
+/* 横スクロールピルバー用スクロールバー非表示ユーティリティ */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ノッチ・ホームインジケータ（Safe Area）を考慮した余白ユーティリティ */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@utility pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
