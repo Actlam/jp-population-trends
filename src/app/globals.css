@@ -34,6 +34,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+
+  fieldset {
+    /* ブラウザ標準の min-inline-size: min-content による横スクロール領域の親幅突破を防ぐ */
+    min-inline-size: 0;
+  }
 }
 
 /* 横スクロールピルバー用スクロールバー非表示ユーティリティ */
