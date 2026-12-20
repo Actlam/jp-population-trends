@@ -8,6 +8,7 @@ import {
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
+  type TooltipContentProps,
   XAxis,
   YAxis,
 } from "recharts";
@@ -16,6 +17,7 @@ import {
   formatPopulationTooltipValue,
   isPrefSeriesKey,
   type PopulationChartModel,
+  type PopulationChartRatesByYear,
 } from "@/domain/population";
 import type { PopulationCategory } from "@/domain/schemas";
 
@@ -24,6 +26,93 @@ export interface PopulationChartProps {
   chartModel: PopulationChartModel;
   hasSelection: boolean;
   isFetchingAny: boolean;
+}
+
+interface ResolvedTooltipRow {
+  key: string;
+  name: string;
+  color: string;
+  numericValue: number;
+  formattedText: string;
+}
+
+function renderPopulationTooltipContent(
+  props: TooltipContentProps,
+  category: PopulationCategory,
+  ratesByYear: PopulationChartRatesByYear,
+) {
+  if (!props.active || !props.payload || props.payload.length === 0) {
+    return null;
+  }
+
+  const rows: ResolvedTooltipRow[] = [];
+
+  for (const entry of props.payload) {
+    const rawValue = entry.value;
+    const numeric = typeof rawValue === "number" ? rawValue : Number(rawValue);
+    if (!Number.isFinite(numeric)) {
+      continue;
+    }
+
+    const payloadRecord: unknown = entry.payload;
+    const year =
+      typeof payloadRecord === "object" &&
+      payloadRecord !== null &&
+      "year" in payloadRecord &&
+      typeof payloadRecord.year === "number"
+        ? payloadRecord.year
+        : undefined;
+
+    const rate =
+      year !== undefined && isPrefSeriesKey(entry.dataKey)
+        ? ratesByYear[year]?.[entry.dataKey]
+        : undefined;
+
+    rows.push({
+      key: String(entry.dataKey ?? entry.name ?? rows.length),
+      name: String(entry.name ?? ""),
+      color: entry.color ?? "var(--color-accent)",
+      numericValue: numeric,
+      formattedText: formatPopulationTooltipValue(numeric, rate),
+    });
+  }
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  // 多数選択時も上位から比較しやすいよう人口数の降順で整列
+  rows.sort((a, b) => b.numericValue - a.numericValue);
+  const isDense = rows.length > 10;
+
+  return (
+    <div className="max-w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-border-strong bg-surface p-2.5 text-ink shadow-lg tabular-nums sm:max-w-md sm:p-3">
+      <p className="mb-1.5 border-b border-border pb-1 text-xs font-semibold text-ink">
+        {String(props.label ?? "")}年（{category}）
+      </p>
+      <ul
+        className={
+          isDense
+            ? "grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] leading-snug sm:text-xs"
+            : "flex flex-col gap-1 text-xs sm:text-[13px]"
+        }
+      >
+        {rows.map((row) => (
+          <li key={row.key} className="flex min-w-0 items-center justify-between gap-1.5">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: row.color }}
+              />
+              <span className="truncate text-ink-muted">{row.name}</span>
+            </span>
+            <span className="shrink-0 font-medium text-ink">{row.formattedText}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function PopulationChart({
@@ -110,35 +199,20 @@ export function PopulationChart({
               tickFormatter={(val: number) => formatPopulationAxisTick(val)}
             />
             <Tooltip
-              formatter={(value, _name, item) => {
-                const numeric = typeof value === "number" ? value : Number(value);
-                if (!Number.isFinite(numeric)) {
-                  return "-";
-                }
-                const payloadRecord: unknown = item.payload;
-                const year =
-                  typeof payloadRecord === "object" &&
-                  payloadRecord !== null &&
-                  "year" in payloadRecord &&
-                  typeof payloadRecord.year === "number"
-                    ? payloadRecord.year
-                    : undefined;
-                const rate =
-                  year !== undefined && isPrefSeriesKey(item.dataKey)
-                    ? chartModel.ratesByYear[year]?.[item.dataKey]
-                    : undefined;
-                return formatPopulationTooltipValue(numeric, rate);
-              }}
-              labelFormatter={(label) => `${String(label)}年（${category}）`}
-              contentStyle={{
-                backgroundColor: "var(--color-surface)",
-                borderRadius: "0.5rem",
-                borderColor: "var(--color-border-strong)",
+              wrapperStyle={{ zIndex: 30, pointerEvents: "none" }}
+              content={(tooltipProps) =>
+                renderPopulationTooltipContent(tooltipProps, category, chartModel.ratesByYear)
+              }
+            />
+            <Legend
+              wrapperStyle={{
                 fontSize: "0.8125rem",
-                fontVariantNumeric: "tabular-nums",
+                paddingTop: "0.75rem",
+                maxHeight: "4.75rem",
+                overflowY: "auto",
+                zIndex: 10,
               }}
             />
-            <Legend wrapperStyle={{ fontSize: "0.8125rem", paddingTop: "0.75rem" }} />
             {chartModel.boundaryYear !== null && (
               <ReferenceLine
                 x={chartModel.boundaryYear}
