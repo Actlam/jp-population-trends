@@ -19,13 +19,10 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-safe pt-5 pb-safe sm:px-6 sm:py-8">
-      <header className="mb-5 border-b border-border pb-3.5 sm:mb-6">
+      <header className="mb-4 border-b border-border pb-3 sm:mb-6 sm:pb-3.5">
         <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
           都道府県別の人口推移
         </h1>
-        <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-          都道府県を選択して、総人口・年少人口・生産年齢人口・老年人口の推移を比較できます
-        </p>
       </header>
 
       <main className="flex-1">
