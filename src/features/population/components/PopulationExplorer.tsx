@@ -121,7 +121,7 @@ export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
           </div>
         )}
 
-        <section className="rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-6">
+        <section className="relative z-10 rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-6">
           <Tabs
             selectedKey={selectedCategory}
             onSelectionChange={handleCategoryChange}
