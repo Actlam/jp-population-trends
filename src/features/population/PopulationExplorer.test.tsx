@@ -125,6 +125,14 @@ describe("PopulationExplorer", () => {
     // 選択中チップから北海道を個別に解除できる
     await user.click(screen.getByRole("button", { name: "北海道の選択を解除" }));
     expect(screen.getByText("1件選択中")).toBeInTheDocument();
+
+    // モバイル向け開閉ボタンで aria-expanded が切り替わる
+    const closeButton = screen.getByRole("button", { name: "都道府県一覧を閉じる" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+    await user.click(closeButton);
+
+    const openButton = screen.getByRole("button", { name: "都道府県一覧を開く" });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
   });
 
   it("APIエラー時にアラートを表示し、再試行ボタンで復帰できる", async () => {
