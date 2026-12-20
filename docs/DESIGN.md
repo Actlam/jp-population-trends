@@ -21,6 +21,9 @@
 - **マークアップ単位のコロケーションと影響範囲の局所化**: ファイル分離とセレクタ命名をなくすことで、コンポーネントの修正・削除とスタイルのライフサイクルを一致させ、複数人開発で発生しやすい未使用CSS（Dead CSS）の残留や詳細度競合を構造的に防ぐ。
 - **デザイントークンへの制約による一貫性**: `src/app/globals.css` の `@theme`（CSSカスタムプロパティ）で色・境界線・サーフェス等のセマンティックトークンを定義し、マジックナンバーの混入を防ぐ。
 - **CSS基礎設計の明示**: 都道府県一覧のレスポンシブ配置にはブレークポイントの細かなハードコードではなく CSS Grid の `repeat(auto-fill, minmax(...))` を用い、状態変化には `:focus-visible` や `data-*` 属性セレクタを活用する。
+- **Apple HIG を意識したモバイル・タッチ操作設計**:
+  - タッチ環境（モバイル幅および `@media (pointer: coarse)`）では主要コントロールに最小 `44×44pt`（`min-h-11`）のタップ領域を確保しつつ、マウス操作のデスクトップでは高密度なレイアウトを維持する。視覚サイズを抑えたい選択中チップは `::after` 擬似要素で当たり判定のみ拡張する。
+  - `-apple-system`（SF Pro + ヒラギノ角ゴ）優先のフォント指定、数値の桁揺れを防ぐ `font-variant-numeric: tabular-nums`、`viewport-fit=cover` と `env(safe-area-inset-*)` による Safe Area 余白、`prefers-reduced-motion`（`motion-safe:`）を尊重した押下フィードバックを備える。
 
 ### ヘッドレスUI: React Aria (`react-aria-components`)
 
