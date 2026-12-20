@@ -56,17 +56,17 @@ export function PrefectureSelector({
             <Label className="text-base font-bold text-ink">都道府県</Label>
             <span
               aria-live="polite"
-              className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted"
+              className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted tabular-nums"
             >
               {selectedPrefCodes.length}件選択中
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {selectedPrefCodes.length > 0 && (
               <Button
                 onPress={() => onChangeSelected([])}
-                className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors data-hovered:border-border-strong data-hovered:bg-surface-subtle data-hovered:text-ink data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-ink-muted select-none lg:min-h-8 lg:rounded-md lg:px-2.5 lg:py-1 lg:text-xs pointer-coarse:min-h-11 motion-safe:transition-[background-color,border-color,color,transform] data-hovered:border-border-strong data-hovered:bg-surface-subtle data-hovered:text-ink data-pressed:bg-border/60 motion-safe:data-pressed:scale-[0.98] data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
               >
                 選択をすべて解除
               </Button>
@@ -74,16 +74,16 @@ export function PrefectureSelector({
             <Button
               onPress={() => setIsMobileCollapsed((prev) => !prev)}
               aria-expanded={!isMobileCollapsed}
-              className="cursor-pointer rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink transition-colors lg:hidden data-hovered:border-border-strong data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-sm font-medium text-ink select-none lg:hidden motion-safe:transition-[background-color,border-color,transform] data-hovered:border-border-strong data-pressed:bg-border/70 motion-safe:data-pressed:scale-[0.98] data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
             >
               {isMobileCollapsed ? "一覧を開く" : "一覧を閉じる"}
             </Button>
           </div>
         </div>
 
-        {/* 選択中の都道府県チップ（地方フィルタ切替中やモバイル折りたたみ時も常時確認・個別解除可能） */}
+        {/* 選択中の都道府県チップ（視覚密度を保ちつつ after 擬似要素で HIG 44pt 相当のヒット領域を確保） */}
         {selectedPrefCodes.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-b border-border pb-2.5">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-3">
             {selectedPrefCodes.map((code) => {
               const pref = prefectureMap.get(code);
               if (!pref) {
@@ -94,7 +94,7 @@ export function PrefectureSelector({
                   key={code}
                   onPress={() => handleRemovePrefecture(code)}
                   aria-label={`${pref.prefName}の選択を解除`}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink transition-colors data-hovered:border-border-strong data-hovered:bg-danger-subtle data-hovered:text-danger data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
+                  className="relative inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink select-none after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:text-sm lg:min-h-7 lg:px-2.5 lg:py-0.5 lg:text-xs lg:after:hidden pointer-coarse:after:block motion-safe:transition-[background-color,border-color,color,transform] data-hovered:border-border-strong data-hovered:bg-danger-subtle data-hovered:text-danger data-pressed:bg-danger-subtle data-pressed:text-danger motion-safe:data-pressed:scale-[0.98] data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
                 >
                   <span
                     aria-hidden="true"
@@ -116,8 +116,11 @@ export function PrefectureSelector({
             isMobileCollapsed ? "hidden lg:flex lg:flex-col lg:gap-3" : "flex flex-col gap-3"
           }
         >
-          {/* 地方区分クイックフィルタ */}
-          <fieldset aria-label="地方区分フィルタ" className="flex flex-wrap gap-1">
+          {/* 地方区分クイックフィルタ（モバイルでは縦幅を圧迫しない横1列スクロール、PCでは折り返し） */}
+          <fieldset
+            aria-label="地方区分フィルタ"
+            className="-mx-1 flex flex-nowrap gap-1.5 overflow-x-auto px-1 py-0.5 no-scrollbar lg:mx-0 lg:flex-wrap lg:gap-1 lg:overflow-visible lg:px-0 lg:py-0"
+          >
             {REGION_GROUPS.map((region) => {
               const isActive = activeRegion === region.id;
               return (
@@ -126,10 +129,10 @@ export function PrefectureSelector({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveRegion(region.id)}
-                  className={`cursor-pointer rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg px-3.5 py-2 text-sm font-medium select-none lg:min-h-8 lg:rounded-md lg:px-2.5 lg:py-1 lg:text-xs pointer-coarse:min-h-11 motion-safe:transition-[background-color,color,transform] motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isActive
                       ? "bg-accent text-white"
-                      : "bg-surface-subtle text-ink-muted hover:bg-border/60 hover:text-ink"
+                      : "bg-surface-subtle text-ink-muted hover:bg-border/60 hover:text-ink active:bg-border/80"
                   }`}
                 >
                   {region.label}
@@ -138,26 +141,26 @@ export function PrefectureSelector({
             })}
           </fieldset>
 
-          {/* スクロール可能なコンパクト Intrinsic Grid（画面全体がチェックボックスで埋まるのを防止） */}
-          <div className="max-h-48 overflow-y-auto pr-1 sm:max-h-60 lg:max-h-104">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-1.5">
+          {/* スクロール可能な Intrinsic Grid（Apple HIG の最小タップ領域 44×44pt をタッチ環境で担保） */}
+          <div className="max-h-56 overflow-y-auto overscroll-contain pr-1 sm:max-h-64 lg:max-h-104">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2 lg:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] lg:gap-1.5">
               {visiblePrefectures.map((pref) => {
                 const seriesColor = getPrefectureColor(pref.prefCode);
                 return (
                   <Checkbox
                     key={pref.prefCode}
                     value={String(pref.prefCode)}
-                    className="group relative flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-ink transition-colors select-none sm:text-sm data-hovered:border-border-strong data-hovered:bg-surface-subtle data-selected:border-accent data-selected:bg-accent-subtle data-selected:font-medium data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
+                    className="group relative flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-2 text-sm text-ink select-none lg:min-h-9 lg:gap-1.5 lg:px-2 lg:py-1.5 pointer-coarse:min-h-11 motion-safe:transition-[background-color,border-color,transform] data-hovered:border-border-strong data-hovered:bg-surface-subtle data-pressed:bg-surface-subtle motion-safe:data-pressed:scale-[0.98] data-selected:border-accent data-selected:bg-accent-subtle data-selected:font-medium data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent"
                   >
                     <span
                       aria-hidden="true"
-                      className="flex size-3.5 shrink-0 items-center justify-center rounded-xs border border-border-strong bg-surface transition-colors group-data-selected:border-accent group-data-selected:bg-accent"
+                      className="flex size-4 shrink-0 items-center justify-center rounded-xs border border-border-strong bg-surface transition-colors lg:size-3.5 group-data-selected:border-accent group-data-selected:bg-accent"
                     >
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 12 12"
                         fill="none"
-                        className="size-2.5 stroke-white stroke-2 opacity-0 transition-opacity group-data-selected:opacity-100"
+                        className="size-3 stroke-white stroke-2 opacity-0 transition-opacity lg:size-2.5 group-data-selected:opacity-100"
                       >
                         <path
                           d="M2.5 6.2L5 8.7L9.5 3.5"
