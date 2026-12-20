@@ -138,9 +138,9 @@ export function PrefectureSelector({
               </div>
             </fieldset>
 
-            {/* スクロール可能な Intrinsic Grid（Apple HIG の最小タップ領域 44×44pt をタッチ環境で担保） */}
+            {/* スクロール可能な Intrinsic Grid（Apple HIG の最小タップ領域 44×44pt と4文字県名の全文表示を両立） */}
             <div className="max-h-56 overflow-y-auto overscroll-contain pr-1 sm:max-h-64 lg:max-h-104">
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2 lg:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] lg:gap-1.5">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2 lg:gap-1.5">
                 {visiblePrefectures.map((pref) => {
                   const seriesColor = getPrefectureColor(pref.prefCode);
                   return (
