@@ -5,6 +5,10 @@
 - **デモ URL**: https://jp-population-trends-steel.vercel.app
 - **設計・技術選定ドキュメント**: [`docs/DESIGN.md`](./docs/DESIGN.md)
 
+| デスクトップ（2カラム比較表示）                                                                                                                                      | モバイル（44ptタッチ操作・開閉アニメーション）                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="https://raw.githubusercontent.com/Actlam/jp-population-trends/pr-assets/readme/desktop-preview.png" alt="デスクトップ2カラム比較プレビュー" width="640" /> | <img src="https://raw.githubusercontent.com/Actlam/jp-population-trends/pr-assets/readme/mobile-demo.gif" alt="モバイル操作アニメーションデモ" width="240" /> |
+
 ## 主な機能
 
 - **都道府県別の人口構成比較**: 複数都道府県の推移グラフ重ね合わせ表示、`boundaryYear`（実績値と推計値の境界年）の参照線表示、年齢区分選択時のツールチップ構成比（`%`）併記

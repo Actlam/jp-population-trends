@@ -1,35 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Button, type Key, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import * as v from "valibot";
 import { buildPopulationChartModel } from "@/domain/population";
-import {
-  POPULATION_CATEGORIES,
-  type PopulationCategory,
-  PopulationCategorySchema,
-  type Prefecture,
-} from "@/domain/schemas";
-import {
-  buildSelectionSearchString,
-  DEFAULT_POPULATION_CATEGORY,
-  parseSelectionSearchParams,
-} from "@/domain/urlState";
+import { POPULATION_CATEGORIES, PopulationCategorySchema, type Prefecture } from "@/domain/schemas";
 import { PopulationChart } from "@/features/population/components/PopulationChart";
 import { PrefectureSelector } from "@/features/population/components/PrefectureSelector";
 import { usePopulationQueries } from "@/features/population/hooks/usePopulationQueries";
+import { usePopulationUrlState } from "@/features/population/hooks/usePopulationUrlState";
 
 export interface PopulationExplorerProps {
   prefectures: ReadonlyArray<Prefecture>;
 }
 
 export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
-  const [selectedPrefCodes, setSelectedPrefCodes] = useState<number[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<PopulationCategory>(
-    DEFAULT_POPULATION_CATEGORY,
-  );
-  const [isUrlHydrated, setIsUrlHydrated] = useState(false);
-
   const prefectureMap = useMemo(
     () => new Map(prefectures.map((pref) => [pref.prefCode, pref])),
     [prefectures],
@@ -37,36 +22,8 @@ export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
 
   const validPrefCodeSet = useMemo(() => new Set(prefectureMap.keys()), [prefectureMap]);
 
-  useEffect(() => {
-    const syncFromUrl = () => {
-      const parsed = parseSelectionSearchParams(window.location.search, validPrefCodeSet);
-      setSelectedPrefCodes(parsed.prefCodes);
-      setSelectedCategory(parsed.category);
-    };
-
-    syncFromUrl();
-    setIsUrlHydrated(true);
-
-    window.addEventListener("popstate", syncFromUrl);
-    return () => {
-      window.removeEventListener("popstate", syncFromUrl);
-    };
-  }, [validPrefCodeSet]);
-
-  useEffect(() => {
-    if (!isUrlHydrated) {
-      return;
-    }
-    const nextSearch = buildSelectionSearchString(window.location.search, {
-      prefCodes: selectedPrefCodes,
-      category: selectedCategory,
-    });
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
-    if (nextUrl !== currentUrl) {
-      window.history.replaceState(null, "", nextUrl);
-    }
-  }, [isUrlHydrated, selectedPrefCodes, selectedCategory]);
+  const { selectedPrefCodes, setSelectedPrefCodes, selectedCategory, setSelectedCategory } =
+    usePopulationUrlState(validPrefCodeSet);
 
   const { datasets, isFetchingAny, failedQueries } = usePopulationQueries(
     selectedPrefCodes,
@@ -86,7 +43,7 @@ export function PopulationExplorer({ prefectures }: PopulationExplorerProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[24.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <PrefectureSelector
         prefectures={prefectures}
         selectedPrefCodes={selectedPrefCodes}
